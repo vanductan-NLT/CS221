@@ -4,6 +4,7 @@ Chạy trên CPU:
     python scripts/test_compare_paper_and_qwen.py
 """
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
 from pathlib import Path
 
 import matplotlib.image as mpimg

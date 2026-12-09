@@ -8,6 +8,7 @@
 5. confidence_column: điền câu trả lời rỗng bằng điểm thấp nhất; lượt không có conf trả về None.
 """
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
 from pathlib import Path
 
 import numpy as np

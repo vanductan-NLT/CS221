@@ -464,6 +464,7 @@ def plot_qwen_mechanisms(df_mech: pd.DataFrame, out_path: Path):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Đối chiếu paper gốc và kiểm định giả thiết Qwen2.5.")
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))
     ap.add_argument("--paper-csv", default=str(ROOT / "docs" / "paper_numbers.csv"))

@@ -7,6 +7,7 @@
    (`retrieval_help_hurt.csv`), mỗi mô hình đủ 14.267 câu; bảng câu hỏi chỉ có câu bị hại từ 6 mô hình trở lên.
 """
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
 from pathlib import Path
 
 import numpy as np

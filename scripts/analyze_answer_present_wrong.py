@@ -151,6 +151,8 @@ def build_tables(slim_dir, popqa, passages, top1):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Đoạn BM25 có đáp án mà BM25 vẫn sai.")
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))
     ap.add_argument("--popqa", default=str(ROOT / "upstream" / "data" / "popQA.tsv"))

@@ -164,6 +164,8 @@ def summarize(slim_dir):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Gộp kết quả rút gọn và tính adaptive retrieval.")
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))
     ap.add_argument("--out", default=str(ROOT / "results" / "tables" / "summary.csv"))

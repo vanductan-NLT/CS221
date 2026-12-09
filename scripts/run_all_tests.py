@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     tests = sorted((ROOT / "scripts").glob("test_*.py"))
     if not tests:
         raise SystemExit("Không tìm thấy file test nào trong scripts/test_*.py")
@@ -21,7 +22,10 @@ def main():
     print(f"Chạy {len(tests)} bộ kiểm thử trong scripts/...\n")
     for path in tests:
         t0 = time.perf_counter()
-        proc = subprocess.run([sys.executable, str(path)], cwd=str(ROOT), capture_output=True, text=True)
+        proc = subprocess.run(
+            [sys.executable, str(path)], cwd=str(ROOT), capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
         dt = time.perf_counter() - t0
         status = "PASS" if proc.returncode == 0 else "FAIL"
         print(f"[{status}] {path.name:<42s} ({dt:5.2f}s)")

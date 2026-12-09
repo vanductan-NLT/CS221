@@ -101,6 +101,8 @@ def draw_figure(summary, path):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Độ chính xác theo loại quan hệ và tương quan với độ nổi tiếng.")
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))
     ap.add_argument("--out-dir", default=str(ROOT / "results" / "tables"))

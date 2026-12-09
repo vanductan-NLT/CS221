@@ -6,6 +6,7 @@
 """
 import ast
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
 import tempfile
 from pathlib import Path
 

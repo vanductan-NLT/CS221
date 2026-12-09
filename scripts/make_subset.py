@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--input", default=str(ROOT / "upstream" / "data" / "popQA.tsv"), help="file PopQA (.tsv)")
     ap.add_argument("--n", type=int, default=300, help="số câu hỏi cần chọn")

@@ -129,6 +129,8 @@ def build_tables(slim_dir, popqa, passages, top1, min_models=6):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Những lần retrieval gây hại (vanilla đúng, BM25 sai).")
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))
     ap.add_argument("--popqa", default=str(ROOT / "upstream" / "data" / "popQA.tsv"))

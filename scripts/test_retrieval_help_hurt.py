@@ -7,6 +7,7 @@
    bảng top-1; 4 ô của mọi mô hình cộng 100%; hai ô "hại" và "giúp" tính lại độc lập từ `is_correct` ra cùng số.
 """
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
 from pathlib import Path
 
 import numpy as np

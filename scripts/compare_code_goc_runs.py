@@ -62,6 +62,8 @@ def compare(code_goc, nhom):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="So code gốc nguyên bản của Thịnh với kết quả của nhóm.")
     ap.add_argument("--code-goc-dir", default=str(ROOT / "results" / "code_goc"))
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))

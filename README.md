@@ -39,7 +39,7 @@
 ├── scripts/                  # Toàn bộ script CPU: rút gọn, gộp adaptive, kiểm định thống kê, vẽ hình & unit test
 │   └── run_all_tests.py      # Chạy toàn bộ 9 bộ kiểm thử tự động chỉ bằng 1 lệnh
 ├── results/
-│   ├── slim/                 # 40 file CSV kết quả rút gọn (9 mô hình × 300 & 14.267 câu, có cả is_correct_strict & conf)
+│   ├── slim/                 # 40 file CSV kết quả rút gọn (9 mô hình × 300 & 14.267 câu); cả 40 có is_correct_strict, 36/40 có conf (xem results/README.md)
 │   ├── code_goc/             # Kết quả chạy nguyên bản run_model.py (GPT-Neo 1.3B/2.7B) để đối chứng
 │   ├── tables/               # Toàn bộ bảng CSV tổng hợp và kết quả kiểm định thống kê
 │   ├── figs/                 # Các biểu đồ PNG dùng cho báo cáo và slide
@@ -53,7 +53,8 @@
     ├── PHAN_TICH.md          # 4 phân tích chuyên sâu (10%) kèm ví dụ thật
     ├── KHAC_BIET.md          # Toàn bộ 13 điểm khác biệt kỹ thuật so với paper/code gốc
     ├── QUYET_DINH.md         # Nhật ký các quyết định thiết kế thực nghiệm
-    └── KE_HOACH.md           # Kế hoạch thực hiện đồ án
+    ├── KE_HOACH.md           # Kế hoạch thực hiện đồ án
+    └── DOI_CHUNG_2026-10-26.md  # Đối chứng code gốc (A) vs notebook nhóm (B) trên GPT-Neo 1.3B, 300 câu
 ```
 
 ### Phân loại nhanh các notebook trong `notebooks/`
@@ -63,6 +64,8 @@
 | **Chạy lại pipeline chuẩn cho mô hình bất kỳ** | [`notebooks/adaptive_retrieval_repro.ipynb`](notebooks/adaptive_retrieval_repro.ipynb) (bản text: `.py`) | Hỗ trợ HF local (fp32/fp16/4-bit), smoke test 300 câu, auto-resume, tính adaptive & vẽ hình |
 | **Chạy đối chứng nguyên bản code tác giả** | [`notebooks/upstream_kaggle.ipynb`](notebooks/upstream_kaggle.ipynb) | Chạy `upstream/run_model.py` không chỉnh sửa trên 300 câu, tự kiểm khớp `subset_300_ids.txt` |
 | **Chạy lại đúng cấu hình 14.267 câu (có `conf`)** | `gpt_neo_vanilla_opt_1_3b.ipynb`, `qwen2_5_0_5b_1_5b.ipynb`, `opt_6_7b_fp16.ipynb` | Chạy song song 2 GPU T4 trên Kaggle, tự lưu checkpoint ZIP |
+| **Chạy GenRead (issue #27)** | [`notebooks/genread_gpt_neo_1_3b.ipynb`](notebooks/genread_gpt_neo_1_3b.ipynb), [`notebooks/genread_opt_1_3b_kaggle.ipynb`](notebooks/genread_opt_1_3b_kaggle.ipynb) | Notebook độc lập cho GenRead trên 2 mô hình 1.3B (không cần dataset BM25) |
+| **Chạy đối chứng lỗi BM25 shot-passages** (sửa cách tra đoạn của 15 ví dụ mẫu) | [`notebooks/gpt_neo_1_3b_v_2_7b_bm25_with_passages.ipynb`](notebooks/gpt_neo_1_3b_v_2_7b_bm25_with_passages.ipynb) | Bản chưa chạy, dùng để tái chạy GPT-Neo 1.3B/2.7B BM25 sau khi sửa; log thực tế của phiên đã chạy ở `gpt_neo_bm25_shot_passages_phien1.ipynb`/`_phien2.ipynb` |
 | **Bản lưu log các phiên Kaggle đã chạy** | Các file `*_phien1.ipynb`, `*_phien2.ipynb`, `*_phien3.ipynb`, `*_chay_tiep.ipynb`, `*_chay_not.ipynb` | Lưu giữ output/log thực tế để kiểm chứng, không cần chạy lại |
 
 Chi tiết từng bước chạy trên Kaggle/Colab xem tại [`notebooks/HUONG_DAN.md`](notebooks/HUONG_DAN.md).
@@ -116,7 +119,7 @@ python scripts/analyze_answer_present_wrong.py --bm25 data/raw/wikidata_bm25_142
 1. Mở [Kaggle](https://www.kaggle.com/) → *Create → New Notebook → Import Notebook* → chọn [`notebooks/adaptive_retrieval_repro.ipynb`](notebooks/adaptive_retrieval_repro.ipynb).
 2. Bật **Accelerator = GPU (T4 ×2 hoặc P100)** và **Internet = On**; nhấn *Add Input* và thêm dataset `vanductan/popqa-bm25-retrieval`.
 3. **Smoke test (khuyến nghị, ~5–8 phút):** Giữ `SMOKE_TEST = True` (chạy 300 câu) để kiểm tra GPU, dữ liệu và ước lượng tốc độ.
-4. **Chạy đủ 14.267 câu cho mô hình bất kỳ:** Đặt `SMOKE_TEST = False`, `N_QUESTIONS = 0`, điền `MODEL_NAME` (ví dụ `EleutherAI/gpt-neo-1.3B`, `Qwen/Qwen2.5-3B` hoặc một base model mới của bạn), giữ `METHODS = ["vanilla", "BM25"]`, `SEED = 633`, `N_SHOTS = 15`. Nếu hết phiên 12h, chạy lại từ checkpoint đã lưu.
+4. **Chạy đủ 14.267 câu cho mô hình bất kỳ:** Đặt `SMOKE_TEST = False`, `N_QUESTIONS = 0`, điền `MODEL_NAME` (ví dụ `EleutherAI/gpt-neo-1.3B`, `Qwen/Qwen2.5-3B` hoặc một base model mới của bạn), giữ `SEED = 633`, `N_SHOTS = 15`. Mặc định `METHODS = ["vanilla", "BM25", "contriever", "genread"]`; vì nhóm không tái lập Contriever (xem Mục 6) và GenRead chỉ chạy trên 2 mô hình 1.3B do tốn GPU, hãy sửa thành `METHODS = ["vanilla", "BM25"]` trước khi chạy (trừ khi bạn đang chạy GenRead cho mô hình 1.3B). Nếu hết phiên 12h, chạy lại từ checkpoint đã lưu.
 5. **Đưa kết quả mới vào pipeline so sánh chung của repo:** Đặt file CSV xuất ra vào `results/raw/`, sau đó chạy:
 
 ```bash

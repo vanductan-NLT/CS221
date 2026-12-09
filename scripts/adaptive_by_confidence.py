@@ -114,6 +114,8 @@ def build_table(slim_dir):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Adaptive retrieval theo độ tự tin so với theo độ nổi tiếng.")
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))
     ap.add_argument("--out", default=str(ROOT / "results" / "tables" / "adaptive_by_confidence.csv"))

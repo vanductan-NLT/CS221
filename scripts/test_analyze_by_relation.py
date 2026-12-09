@@ -8,6 +8,7 @@
    âm, tương quan vanilla dương ở cả 16 loại và từ 0,2 trở lên ở 11 loại); hình tồn tại và đủ lớn.
 """
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
 from pathlib import Path
 
 import numpy as np

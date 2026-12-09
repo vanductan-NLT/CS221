@@ -114,6 +114,8 @@ def summarize(slim_dir):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Chấm chặt hơn: thêm is_correct_strict và so điểm cũ với điểm mới.")
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))
     ap.add_argument("--popqa", default=str(ROOT / "upstream" / "data" / "popQA.tsv"))

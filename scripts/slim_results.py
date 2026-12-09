@@ -55,6 +55,8 @@ def slim_file(path, out_dir):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Rút gọn file kết quả để đưa lên git.")
     ap.add_argument("files", nargs="*", help="File CSV đầy đủ; bỏ trống thì lấy mọi file trong results/raw/")
     ap.add_argument("--out-dir", default=str(ROOT / "results" / "slim"))

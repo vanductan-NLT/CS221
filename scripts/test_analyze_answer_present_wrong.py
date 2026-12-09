@@ -8,6 +8,7 @@
    hại và sai cả hai); mẫu 20 câu đọc tay đủ 20 câu, đều có đáp án và đều sai, đúng số nhóm (5, 7, 3, 3, 2).
 """
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
 from pathlib import Path
 
 import numpy as np

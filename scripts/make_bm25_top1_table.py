@@ -58,6 +58,8 @@ def build(popqa_path, bm25_path):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Đoạn BM25 top-1 có chứa đáp án không, cho cả PopQA.")
     ap.add_argument("--popqa", default=str(ROOT / "upstream" / "data" / "popQA.tsv"))
     ap.add_argument("--bm25", default=str(ROOT / "data" / "raw" / "wikidata_bm25_14282_retrieved_docs.jsonl"))

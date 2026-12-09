@@ -62,6 +62,8 @@ def build_table(slim_dir, top1_path):
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
     ap = argparse.ArgumentParser(description="Bảng 2×2 retrieval giúp hay hại (BM25).")
     ap.add_argument("--slim-dir", default=str(ROOT / "results" / "slim"))
     ap.add_argument("--top1", default=str(ROOT / "results" / "tables" / "bm25_top1_has_answer.csv"))

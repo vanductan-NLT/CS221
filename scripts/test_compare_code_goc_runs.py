@@ -7,6 +7,7 @@
    GenRead (GPT-Neo 1.3B và OPT 1.3B) có mặt trong `summary.csv`, khớp summary của Thịnh, và không làm đổi các cột khác của dòng đó.
 """
 import sys
+sys.stdout.reconfigure(encoding="utf-8")   # Windows: tránh lỗi in tiếng Việt
 from pathlib import Path
 
 import numpy as np
