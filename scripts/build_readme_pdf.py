@@ -97,6 +97,7 @@ th {
     font-weight: bold;
 }
 tr:nth-child(even) td { background-color: #f6f8fb; }
+tr { page-break-inside: avoid; }
 code {
     font-family: "VNMono", monospace;
     background-color: #eef1f4;
@@ -112,6 +113,7 @@ pre {
     white-space: pre-wrap;
     word-break: break-word;
     margin: 8px 0 14px 0;
+    page-break-inside: avoid;
 }
 pre code { background-color: transparent; color: inherit; padding: 0; font-size: inherit; }
 blockquote {
@@ -170,6 +172,13 @@ def _absolutize_relative_links(body: str) -> str:
     return re.sub(r'<a href="([^"]+)">', repl, body)
 
 
+def _force_break_before_first_pre(body: str) -> str:
+    """Khối code đầu tiên (cây thư mục, mục 1) rất dài - nếu để nó bắt đầu
+    ngay cuối trang thì bị cắt làm đôi, tạo 2 khung đen tách rời nhìn như 2
+    đoạn code không liên quan. Ép nó luôn bắt đầu ở đầu trang mới."""
+    return body.replace("<pre>", '<pre style="page-break-before: always;">', 1)
+
+
 def build_html() -> str:
     text = README.read_text(encoding="utf-8")
     text = strip_inline_math(text)
@@ -178,6 +187,7 @@ def build_html() -> str:
     )
     body = _defang_internal_anchors(body)
     body = _absolutize_relative_links(body)
+    body = _force_break_before_first_pre(body)
     return HTML_TEMPLATE.format(body=body)
 
 
@@ -186,7 +196,10 @@ def render_pdf(html: str) -> fitz.Document:
     archive.add(str(FONTS_DIR), path="fonts")
     story = fitz.Story(html=html, user_css=CSS, archive=archive)
     mediabox = fitz.paper_rect("a4")
-    where = mediabox + (0, 0, 0, -28)  # chừa chỗ ở chân trang cho số trang
+    # Chừa thêm mép trên: fitz.Story đặt dòng/tiêu đề đầu tiên của mỗi trang
+    # sát y=0, nên dấu tiếng Việt (ở trên/dưới chữ cái, như ướng/ẫn/ứng/ố) hay
+    # nửa trên của dòng nối từ trang trước bị cắt mất ở mép trang.
+    where = mediabox + (0, 14, 0, -28)  # chừa chỗ ở chân trang cho số trang
 
     def rectfn(rect_num, filled):
         return mediabox, where, fitz.Identity
@@ -197,10 +210,64 @@ def render_pdf(html: str) -> fitz.Document:
     return story.write_with_links(rectfn)
 
 
-def add_page_numbers_and_compress(doc: fitz.Document) -> int:
+_GHOST_COLORS = [
+    tuple(int(h[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    for h in ("e8eef6", "f6f8fb", "272822", "f1f7ea")  # th, tr:nth-child(even), pre, blockquote
+]
+
+
+def _is_ghost_fill(fill, tol: float = 0.01) -> bool:
+    if fill is None or len(fill) != 3:
+        return False
+    return any(all(abs(fill[i] - c[i]) < tol for i in range(3)) for c in _GHOST_COLORS)
+
+
+def _erase_ghost_backgrounds(page: fitz.Page) -> None:
+    """fitz.Story thỉnh thoảng vẽ sót một dải nền màu (của bảng/code/blockquote)
+    không còn ứng với nội dung thật nào ở đó - có vẻ là lỗi nội bộ khi Story
+    tính lại cách chia trang cho bảng/khối dài. Chỉ xử lý khi CHẮC CHẮN là rác
+    để không lỡ xoá/che chữ thật của nội dung hợp lệ: nền chạm dù chỉ một phần
+    nhỏ vào vùng chữ (kể cả dấu tiếng Việt vốn có thể lồi ra ngoài bbox báo
+    cáo) thì GIỮ NGUYÊN, chấp nhận còn sót vài vệt nhỏ còn hơn lỡ che mất chữ -
+    đã thử cách "khôn" hơn (so màu chữ, gộp theo hàng...) nhưng đều có ca che
+    mất chữ thật, nên quay lại quy tắc đơn giản và an toàn nhất này.
+    1. Dải nằm một phần ngoài trang (y < 0 hoặc y > chiều cao trang) - chắc
+       chắn là rác, nội dung thật không bao giờ được đặt ở đó.
+    2. Dải nằm trong trang nhưng không có chữ thật nào chạm vào (đã nới rộng
+       vùng chữ thêm biên an toàn theo chiều dọc) - xoá an toàn."""
+    page.clean_contents()
+
+    page_h = page.rect.height
+    # Nới rộng bbox chữ theo chiều dọc: dấu tiếng Việt (ư, ơ, ă, ẫ, ...) có thể
+    # lồi ra ngoài bbox chữ cái báo cáo bởi get_text() một chút.
+    pad = 3
+    text_rects = [
+        fitz.Rect(span["bbox"]) + (0, -pad, 0, pad)
+        for block in page.get_text("dict")["blocks"]
+        for line in block.get("lines", [])
+        for span in line["spans"]
+    ]
+    for dr in page.get_drawings():
+        rect = fitz.Rect(dr.get("rect"))
+        if not _is_ghost_fill(dr.get("fill")) or rect.is_empty:
+            continue
+        off_page = rect.y0 < 0 or rect.y1 > page_h
+        if off_page or not any(rect.intersects(tr) for tr in text_rects):
+            page.draw_rect(rect, color=None, fill=(1, 1, 1), overlay=True)
+
+
+def add_page_numbers_and_compress(doc: fitz.Document, tmp_path: Path) -> int:
     n_pages = doc.page_count
     calibri = str(FONTS_DIR / "calibri.ttf")
+    # page.clean_contents() (cần để dọn nền "ma", xem _erase_ghost_backgrounds)
+    # không gộp đúng thứ tự content stream nếu chạy thẳng trên Document đang ở
+    # trong bộ nhớ do write_with_links() tạo ra - phải lưu ra file rồi mở lại
+    # thì clean_contents() mới gộp đúng.
+    doc.save(tmp_path)
+    doc.close()
+    doc = fitz.open(tmp_path)
     for i, page in enumerate(doc, start=1):
+        _erase_ghost_backgrounds(page)
         rect = page.rect
         text = f"Trang {i} / {n_pages}"
         page.insert_text(
@@ -215,6 +282,7 @@ def add_page_numbers_and_compress(doc: fitz.Document) -> int:
     # lưu lại có nén để dưới giới hạn 10MB của repo (CLAUDE.md).
     doc.save(OUT_PDF, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True)
     doc.close()
+    tmp_path.unlink()
     return n_pages
 
 
@@ -222,7 +290,8 @@ def main() -> None:
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
     html = build_html()
     doc = render_pdf(html)
-    n_pages = add_page_numbers_and_compress(doc)
+    tmp_path = OUT_PDF.with_suffix(".tmp.pdf")
+    n_pages = add_page_numbers_and_compress(doc, tmp_path)
     size_mb = OUT_PDF.stat().st_size / 1e6
     print(f"Đã xuất {OUT_PDF.relative_to(ROOT)} ({n_pages} trang, {size_mb:.2f} MB).")
 
