@@ -52,6 +52,7 @@ GitHub nhóm: [https://github.com/vanductan-NLT/CS221](https://github.com/vanduc
 │   ├── run_all_tests.py      # Chạy toàn bộ 9 bộ kiểm thử tự động chỉ bằng 1 lệnh
 │   └── build_readme_pdf.py   # Xuất README.md này sang bản PDF nộp bài (docs/README_CS221.pdf)
 ├── results/
+│   ├── README.md             # Quy ước thư mục/tên file/cột của results/ (is_correct_strict, conf...)
 │   ├── slim/                 # 40 file CSV kết quả rút gọn (9 mô hình × 300 & 14.267 câu); cả 40 có is_correct_strict, 36/40 có conf (xem results/README.md)
 │   ├── code_goc/             # Kết quả chạy nguyên bản run_model.py (GPT-Neo 1.3B/2.7B) để đối chứng
 │   ├── tables/               # Toàn bộ bảng CSV tổng hợp và kết quả kiểm định thống kê
@@ -191,7 +192,7 @@ Paper gốc trình bày số liệu tổng hợp trên PopQA trong các biểu �
 | **Qwen2.5 0.5B** vs GPT-Neo 1.3B | nhỏ hơn **2,6×** | **+0,64pp** `[+0,26, +1,01]` | `9,94e-04` | **+0,94pp** `[+0,55, +1,33]` | `2,11e-06` | **+0,78pp** (`p=9,9e-05`) |
 | **Qwen2.5 0.5B** vs OPT 1.3B | nhỏ hơn **2,6×** | -0,30pp `[-0,68, +0,07]` | `0,123` (ns) | **+0,59pp** `[+0,20, +0,98]` | `3,56e-03` | **+0,53pp** (`p=9,5e-03`) |
 | **Qwen2.5 1.5B** vs GPT-Neo 2.7B | nhỏ hơn **1,8×** | **+3,58pp** `[+3,15, +4,02]` | `1,53e-59` | **+2,13pp** `[+1,74, +2,52]` | `5,20e-27` | **+2,21pp** (`p=2,0e-28`) |
-| **Qwen2.5 1.5B** vs OPT 6.7B | nhỏ hơn **4,5×** | +0,29pp `[-0,15, +0,74]` | `0,208` (ngang) | +0,26pp `[-0,12, +0,64]` | `0,197` (ngang) | +0,12pp (`p=0,566`) |
+| **Qwen2.5 1.5B** vs OPT 6.7B | nhỏ hơn **4,5×** | +0,29pp `[-0,15, +0,74]` | `0,207` (ngang) | +0,26pp `[-0,12, +0,64]` | `0,197` (ngang) | +0,12pp (`p=0,565`) |
 | **Qwen2.5 1.5B** vs GPT-J 6B | nhỏ hơn **4,0×** | -0,13pp `[-0,58, +0,32]` | `0,582` (ngang) | **+0,46pp** `[+0,09, +0,82]` | `1,59e-02` | **+0,38pp** (`p=4,8e-02`) |
 | **Qwen2.5 3B** vs OPT 6.7B | nhỏ hơn **2,2×** | **+2,69pp** `[+2,22, +3,16]` | **`1,04e-29`** | **+1,78pp** `[+1,41, +2,15]` | **`7,41e-21`** | **+1,65pp** (`p=6,6e-18`) |
 | **Qwen2.5 3B** vs GPT-J 6B | nhỏ hơn **2,0×** | **+2,26pp** `[+1,80, +2,73]` | **`9,72e-22`** | **+1,98pp** `[+1,62, +2,34]` | **`1,92e-27`** | **+1,91pp** (`p=1,2e-25`) |
