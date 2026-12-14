@@ -1,5 +1,7 @@
 # CS221 · Tái lập và Mở rộng *"When Not to Trust Language Models"* (ACL 2023)
 
+GitHub nhóm: [https://github.com/vanductan-NLT/CS221](https://github.com/vanductan-NLT/CS221)
+
 Đồ án cuối kỳ môn **Nhập môn Xử lý ngôn ngữ tự nhiên (CS221, UIT)**. Nhóm tái lập thực nghiệm của bài báo
 **[When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories](https://aclanthology.org/2023.acl-long.546/)**
 (Mallen et al., ACL 2023, Long Paper) trên toàn bộ **14.267 câu hỏi PopQA** (16 loại quan hệ), sau đó mở rộng sang **họ mô hình thế hệ mới (Qwen2.5 0.5B / 1.5B / 3B)**, thử nghiệm **Adaptive Retrieval theo độ tự tin (`conf`)** và tiến hành **4 phân tích chuyên sâu về cơ chế lỗi**.
@@ -19,7 +21,7 @@
 | **Mở rộng** | 30% | **Hướng A:** Qwen2.5 base (0.5B, 1.5B, 3B) đủ 14.267 câu + kiểm định giả thiết. **Hướng C:** Adaptive theo độ tự tin (`conf`) thay cho độ nổi tiếng (`s_pop`) | **Hoàn thành** |
 | **Phân tích** | 10% | (1) Chấm chặt hơn `is_correct_strict`, (2) 16 loại quan hệ, (3) Retrieval gây hại & đoạn dùng chung (33,6% bộ dữ liệu), (4) Đoạn có đáp án mà vẫn sai | **Hoàn thành** |
 
-- **Repo GitHub (mã nguồn + kết quả đầy đủ):** https://github.com/vanductan-NLT/CS221
+- **Repo GitHub (mã nguồn + kết quả đầy đủ):** [github.com/vanductan-NLT/CS221](https://github.com/vanductan-NLT/CS221)
 - **Slide thuyết trình (22 slides, chuẩn 15 phút):** [`slides/CS221_Adaptive_Retrieval.pptx`](slides/CS221_Adaptive_Retrieval.pptx)
 
 ---
