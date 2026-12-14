@@ -18,6 +18,7 @@ sys.stdout.reconfigure(encoding="utf-8")  # Windows: tránh lỗi in tiếng Vi�
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
 OUT_PDF = ROOT / "docs" / "README_CS221.pdf"
+GITHUB_BLOB_BASE = "https://github.com/vanductan-NLT/CS221/blob/main/"
 
 CSS = """
 @page { margin: 2.2cm 1.8cm 2cm 1.8cm; }
@@ -53,6 +54,7 @@ h4 {
     margin-top: 12px;
 }
 a { color: #1f4e8c; }
+.tocitem { color: #1f4e8c; }
 table {
     border-collapse: collapse;
     width: 100%;
@@ -121,34 +123,56 @@ def strip_inline_math(text: str) -> str:
     return re.sub(r"\$([^$\n]+)\$", lambda m: _tex_inline_to_text(m.group(1)), text)
 
 
+def _defang_internal_anchors(body: str) -> str:
+    """`[text](#muc-luc-...)` (anchor nội bộ kiểu GitHub) không khớp id mà
+    markdown.toc tự sinh cho <h1..h6> -> Story.add_pdf_links() sẽ báo lỗi
+    "No destination with id=...". Vì chỉ cần link ngoài (GitHub, slide...)
+    bấm được, ta bỏ href của các anchor nội bộ, giữ lại màu xanh bằng span."""
+    return re.sub(r'<a href="#[^"]*">(.*?)</a>', r'<span class="tocitem">\1</span>', body, flags=re.S)
+
+
+def _absolutize_relative_links(body: str) -> str:
+    """Link tương đối (notebooks/x.ipynb, docs/y.md...) khi fitz.Story gắn link
+    annotation sẽ thành "Launch" (mở file cục bộ theo đường dẫn tương đối) -
+    nhiều trình đọc PDF chặn hành động này vì lý do an toàn. Đổi sang URL GitHub
+    đầy đủ để luôn bấm mở được, dù xem PDF từ bất cứ đâu."""
+
+    def repl(m: "re.Match[str]") -> str:
+        href = m.group(1)
+        if href.startswith(("http://", "https://", "mailto:")):
+            return m.group(0)
+        return f'<a href="{GITHUB_BLOB_BASE}{href}">'
+
+    return re.sub(r'<a href="([^"]+)">', repl, body)
+
+
 def build_html() -> str:
     text = README.read_text(encoding="utf-8")
     text = strip_inline_math(text)
     body = markdown.markdown(
         text, extensions=["tables", "fenced_code", "sane_lists", "toc"]
     )
+    body = _defang_internal_anchors(body)
+    body = _absolutize_relative_links(body)
     return HTML_TEMPLATE.format(body=body)
 
 
-def render_pdf(html: str, tmp_path: Path) -> int:
+def render_pdf(html: str) -> fitz.Document:
     story = fitz.Story(html=html, user_css=CSS, archive=fitz.Archive(str(ROOT)))
-    writer = fitz.DocumentWriter(str(tmp_path))
     mediabox = fitz.paper_rect("a4")
     where = mediabox + (0, 0, 0, -28)  # chừa chỗ ở chân trang cho số trang
-    more = 1
-    n_pages = 0
-    while more:
-        device = writer.begin_page(mediabox)
-        more, _ = story.place(where)
-        story.draw(device)
-        writer.end_page()
-        n_pages += 1
-    writer.close()
-    return n_pages
+
+    def rectfn(rect_num, filled):
+        return mediabox, where, fitz.Identity
+
+    # write_with_links() (thay vì place()/draw() thủ công) ghi kèm các thẻ
+    # <a href="http...​"> thành link annotation PDF bấm được thật sự - Story tự
+    # vẽ chữ xanh gạch chân nhưng KHÔNG tự tạo link annotation nếu dùng place()/draw().
+    return story.write_with_links(rectfn)
 
 
-def add_page_numbers_and_compress(tmp_path: Path, n_pages: int) -> None:
-    doc = fitz.open(tmp_path)
+def add_page_numbers_and_compress(doc: fitz.Document) -> int:
+    n_pages = doc.page_count
     for i, page in enumerate(doc, start=1):
         rect = page.rect
         text = f"Trang {i} / {n_pages}"
@@ -162,15 +186,14 @@ def add_page_numbers_and_compress(tmp_path: Path, n_pages: int) -> None:
     # lưu lại có nén để dưới giới hạn 10MB của repo (CLAUDE.md).
     doc.save(OUT_PDF, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True)
     doc.close()
+    return n_pages
 
 
 def main() -> None:
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
     html = build_html()
-    tmp_path = OUT_PDF.with_suffix(".tmp.pdf")
-    n_pages = render_pdf(html, tmp_path)
-    add_page_numbers_and_compress(tmp_path, n_pages)
-    tmp_path.unlink()
+    doc = render_pdf(html)
+    n_pages = add_page_numbers_and_compress(doc)
     size_mb = OUT_PDF.stat().st_size / 1e6
     print(f"Đã xuất {OUT_PDF.relative_to(ROOT)} ({n_pages} trang, {size_mb:.2f} MB).")
 
