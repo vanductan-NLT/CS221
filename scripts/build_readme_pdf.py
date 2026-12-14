@@ -20,11 +20,35 @@ README = ROOT / "README.md"
 OUT_PDF = ROOT / "docs" / "README_CS221.pdf"
 GITHUB_BLOB_BASE = "https://github.com/vanductan-NLT/CS221/blob/main/"
 
+# fitz.Story không tự dò font hệ thống như trình duyệt: ghi "Calibri"/"Consolas"
+# mà không nhúng file font thật thì nó chỉ vẽ bằng font sans-serif cơ bản của
+# MuPDF (không có đủ dấu tiếng Việt kiểu ư/ơ/ệ...) rồi âm thầm đổi sang font
+# khác (Noto Serif) cho đúng riêng các ký tự đó -> chữ trong cùng một từ bị
+# lẫn hai kiểu font. Nhúng thẳng file .ttf của Windows để toàn bộ tài liệu
+# dùng đúng một font, có đủ dấu tiếng Việt.
+FONTS_DIR = Path("C:/Windows/Fonts")
+_FONT_FILES = {
+    "calibri.ttf": "VNSans", "calibrib.ttf": "VNSans bold",
+    "calibrii.ttf": "VNSans italic", "calibriz.ttf": "VNSans bold italic",
+    "consola.ttf": "VNMono", "consolab.ttf": "VNMono bold",
+}
+for _f in _FONT_FILES:
+    if not (FONTS_DIR / _f).exists():
+        raise FileNotFoundError(
+            f"Thiếu font {FONTS_DIR / _f} - cần Calibri và Consolas (có sẵn trên Windows)."
+        )
+
 CSS = """
+@font-face { font-family: "VNSans"; src: url("fonts/calibri.ttf"); }
+@font-face { font-family: "VNSans"; font-weight: bold; src: url("fonts/calibrib.ttf"); }
+@font-face { font-family: "VNSans"; font-style: italic; src: url("fonts/calibrii.ttf"); }
+@font-face { font-family: "VNSans"; font-weight: bold; font-style: italic; src: url("fonts/calibriz.ttf"); }
+@font-face { font-family: "VNMono"; src: url("fonts/consola.ttf"); }
+@font-face { font-family: "VNMono"; font-weight: bold; src: url("fonts/consolab.ttf"); }
 @page { margin: 2.2cm 1.8cm 2cm 1.8cm; }
 * { box-sizing: border-box; }
 body {
-    font-family: "Calibri", "Arial", sans-serif;
+    font-family: "VNSans", sans-serif;
     font-size: 10.5pt;
     line-height: 1.45;
     color: #1a1a1a;
@@ -74,7 +98,7 @@ th {
 }
 tr:nth-child(even) td { background-color: #f6f8fb; }
 code {
-    font-family: "Consolas", "Courier New", monospace;
+    font-family: "VNMono", monospace;
     background-color: #eef1f4;
     padding: 1px 3px;
     font-size: 9pt;
@@ -158,7 +182,9 @@ def build_html() -> str:
 
 
 def render_pdf(html: str) -> fitz.Document:
-    story = fitz.Story(html=html, user_css=CSS, archive=fitz.Archive(str(ROOT)))
+    archive = fitz.Archive(str(ROOT))
+    archive.add(str(FONTS_DIR), path="fonts")
+    story = fitz.Story(html=html, user_css=CSS, archive=archive)
     mediabox = fitz.paper_rect("a4")
     where = mediabox + (0, 0, 0, -28)  # chừa chỗ ở chân trang cho số trang
 
@@ -173,6 +199,7 @@ def render_pdf(html: str) -> fitz.Document:
 
 def add_page_numbers_and_compress(doc: fitz.Document) -> int:
     n_pages = doc.page_count
+    calibri = str(FONTS_DIR / "calibri.ttf")
     for i, page in enumerate(doc, start=1):
         rect = page.rect
         text = f"Trang {i} / {n_pages}"
@@ -180,6 +207,8 @@ def add_page_numbers_and_compress(doc: fitz.Document) -> int:
             (rect.width / 2 - 25, rect.height - 18),
             text,
             fontsize=8,
+            fontname="VNSans",
+            fontfile=calibri,
             color=(0.4, 0.4, 0.4),
         )
     # fitz.Story nhúng ảnh PNG dạng thô (không nén) -> PDF có thể nặng vài chục MB;
