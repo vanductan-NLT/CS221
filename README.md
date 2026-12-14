@@ -11,7 +11,7 @@
 | **Phân tích** | 10% | (1) Chấm chặt hơn `is_correct_strict`, (2) 16 loại quan hệ, (3) Retrieval gây hại & đoạn dùng chung (33,6% bộ dữ liệu), (4) Đoạn có đáp án mà vẫn sai | **Hoàn thành** |
 
 - **Repo GitHub (mã nguồn + kết quả đầy đủ):** https://github.com/vanductan-NLT/CS221
-- **Slide thuyết trình (22 slides, chuẩn 15 phút):** [Google Slides](https://docs.google.com/presentation/d/1wYAEJkvDLsBqrYge-n0-cyhAbxW94btiLmZKfEOzhB0/edit) · Bản PowerPoint xuất sẵn: [`slides/CS221_Adaptive_Retrieval.pptx`](slides/CS221_Adaptive_Retrieval.pptx)
+- **Slide thuyết trình (22 slides, chuẩn 15 phút):** [`slides/CS221_Adaptive_Retrieval.pptx`](slides/CS221_Adaptive_Retrieval.pptx)
 
 ---
 
@@ -46,7 +46,7 @@
 │   ├── figs/                 # Các biểu đồ PNG dùng cho báo cáo và slide
 │   └── RUNS.md               # Nhật ký chi tiết mọi phiên chạy GPU (mô hình, GPU, thời gian, link Kaggle)
 ├── slides/
-│   └── CS221_Adaptive_Retrieval.pptx  # Bản PowerPoint (22 slides) xuất trực tiếp từ Google Slides của nhóm
+│   └── CS221_Adaptive_Retrieval.pptx  # Slide thuyết trình PowerPoint (22 slides, chuẩn 15 phút)
 └── docs/
     ├── paper_numbers.csv     # Số liệu trích từ biểu đồ vector PDF của paper gốc (Hình 7, 9, 10, 13)
     ├── BANG_TAI_LAP.md       # Bảng tái lập so với paper, 4 kết luận, và bảng 2×2 retrieval giúp/hại
