@@ -10,6 +10,7 @@
 | **Mở rộng** | 30% | **Hướng A:** Qwen2.5 base (0.5B, 1.5B, 3B) đủ 14.267 câu + kiểm định giả thiết. **Hướng C:** Adaptive theo độ tự tin (`conf`) thay cho độ nổi tiếng (`s_pop`) | **Hoàn thành** |
 | **Phân tích** | 10% | (1) Chấm chặt hơn `is_correct_strict`, (2) 16 loại quan hệ, (3) Retrieval gây hại & đoạn dùng chung (33,6% bộ dữ liệu), (4) Đoạn có đáp án mà vẫn sai | **Hoàn thành** |
 
+- **Repo GitHub (mã nguồn + kết quả đầy đủ):** https://github.com/vanductan-NLT/CS221
 - **Slide thuyết trình (22 slides, chuẩn 15 phút):** [Google Slides](https://docs.google.com/presentation/d/1wYAEJkvDLsBqrYge-n0-cyhAbxW94btiLmZKfEOzhB0/edit) · Bản PowerPoint xuất sẵn: [`slides/CS221_Adaptive_Retrieval.pptx`](slides/CS221_Adaptive_Retrieval.pptx)
 
 ---
