@@ -4,3 +4,7 @@ numpy>=1.26,<3
 pandas>=2.0,<4
 scipy>=1.11,<2
 matplotlib>=3.8,<4
+
+# Chỉ cần cho scripts/build_readme_pdf.py (xuất README.md sang docs/README_CS221.pdf), không dùng ở nơi khác
+markdown>=3.7,<4
+pymupdf>=1.26,<2

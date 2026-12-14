@@ -4,6 +4,15 @@
 **[When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories](https://aclanthology.org/2023.acl-long.546/)**
 (Mallen et al., ACL 2023, Long Paper) trên toàn bộ **14.267 câu hỏi PopQA** (16 loại quan hệ), sau đó mở rộng sang **họ mô hình thế hệ mới (Qwen2.5 0.5B / 1.5B / 3B)**, thử nghiệm **Adaptive Retrieval theo độ tự tin (`conf`)** và tiến hành **4 phân tích chuyên sâu về cơ chế lỗi**.
 
+### Thành viên nhóm
+
+| Họ và tên |
+|---|
+| Văn Đức Tân |
+| Nguyễn Tiến Thịnh |
+| Nguyễn Đặng Ân Phước |
+| Nguyễn Thiện Nhân |
+
 | Phần | Trọng số | Nội dung thực hiện | Trạng thái |
 |---|---:|---|---|
 | **Tái lập** | 60% | Cả 6 mô hình gốc (GPT-Neo 1.3B/2.7B, OPT 1.3B/2.7B/6.7B, GPT-J 6B) đều chạy `vanilla`, `BM25`, `Adaptive` đủ 14.267 câu; riêng `GenRead` chỉ chạy trên 2 mô hình 1.3B (`GPT-Neo 1.3B`, `OPT 1.3B`) do rất tốn GPU (~18–25h/mô hình) + đối chiếu số liệu paper | **Hoàn thành (MAD = 0,18 điểm %)** |
@@ -38,7 +47,8 @@
 │   └── subset_300_ids.txt    # 300 ID cố định (seed 633) dùng để smoke test và đối chứng code gốc
 ├── notebooks/                # Notebook chạy GPU Kaggle/Colab (xem bảng phân loại bên dưới)
 ├── scripts/                  # Toàn bộ script CPU: rút gọn, gộp adaptive, kiểm định thống kê, vẽ hình & unit test
-│   └── run_all_tests.py      # Chạy toàn bộ 9 bộ kiểm thử tự động chỉ bằng 1 lệnh
+│   ├── run_all_tests.py      # Chạy toàn bộ 9 bộ kiểm thử tự động chỉ bằng 1 lệnh
+│   └── build_readme_pdf.py   # Xuất README.md này sang bản PDF nộp bài (docs/README_CS221.pdf)
 ├── results/
 │   ├── slim/                 # 40 file CSV kết quả rút gọn (9 mô hình × 300 & 14.267 câu); cả 40 có is_correct_strict, 36/40 có conf (xem results/README.md)
 │   ├── code_goc/             # Kết quả chạy nguyên bản run_model.py (GPT-Neo 1.3B/2.7B) để đối chứng
@@ -55,7 +65,8 @@
     ├── KHAC_BIET.md          # Toàn bộ 13 điểm khác biệt kỹ thuật so với paper/code gốc
     ├── QUYET_DINH.md         # Nhật ký các quyết định thiết kế thực nghiệm
     ├── KE_HOACH.md           # Kế hoạch thực hiện đồ án
-    └── DOI_CHUNG_2026-10-26.md  # Đối chứng code gốc (A) vs notebook nhóm (B) trên GPT-Neo 1.3B, 300 câu
+    ├── DOI_CHUNG_2026-10-26.md  # Đối chứng code gốc (A) vs notebook nhóm (B) trên GPT-Neo 1.3B, 300 câu
+    └── README_CS221.pdf      # Bản PDF của README.md này, xuất bằng scripts/build_readme_pdf.py
 ```
 
 ### Phân loại nhanh các notebook trong `notebooks/`
